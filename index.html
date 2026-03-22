@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matheus Melo — Desenvolvedor Fullstack</title>
+
+  <!-- Google Fonts: Bebas Neue (display) + DM Sans (body) + JetBrains Mono (code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       VARIÁVEIS — Tema escuro (padrão) e claro
+    ============================================= */
+    :root {
+      --bg:          #0c0c0c;
+      --bg2:         #111;
+      --bg3:         #181818;
+      --surface:     #1c1c1c;
+      --border:      #2a2a2a;
+      --accent:      #e8ff3c;   /* amarelo neon */
+      --accent2:     #ff4c29;   /* laranja/vermelho */
+      --text:        #f0f0f0;
+      --text-muted:  #888;
+      --font-display:'Bebas Neue', sans-serif;
+      --font-body:   'DM Sans', sans-serif;
+      --font-mono:   'JetBrains Mono', monospace;
+      --radius:      4px;
+      --tr:          0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* Tema claro */
+    body.light {
+      --bg:        #f4f4f0;
+      --bg2:       #eaeae6;
+      --bg3:       #e0e0dc;
+      --surface:   #ffffff;
+      --border:    #d0d0cc;
+      --accent:    #c8001a;
+      --accent2:   #ff4c29;
+      --text:      #0c0c0c;
+      --text-muted:#666;
+    }
+
+    /* =============================================
+       RESET
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      transition: background var(--tr), color var(--tr);
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+
+    /* =============================================
+       NAVBAR
+    ============================================= */
+    /* Navbar fixa no topo, visível em todas as seções */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--tr), border-color var(--tr);
+    }
+
+    /* Logo */
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      letter-spacing: 3px;
+      color: var(--accent);
+      transition: color var(--tr);
+    }
+
+    /* Links do menu — desktop */
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+    }
+    .nav-links a {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: color var(--tr);
+      position: relative;
+      padding-bottom: 4px;
+    }
+    /* Underline animado nos links */
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent);
+      transition: width var(--tr);
+    }
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--text); }
+    .nav-links a:hover::after,
+    .nav-links a.active::after { width: 100%; }
+
+    /* Controles direita */
+    .nav-right { display: flex; align-items: center; gap: 0.8rem; }
+
+    /* Botão tema claro/escuro */
+    #theme-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      width: 38px; height: 38px;
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color var(--tr), color var(--tr);
+    }
+    #theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Botão hamburguer — só no mobile */
+    #menu-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    #menu-toggle span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform var(--tr), opacity var(--tr);
+    }
+    /* Animação do hamburguer quando aberto */
+    #menu-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    #menu-toggle.open span:nth-child(2) { opacity: 0; }
+    #menu-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Menu mobile */
+    #mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px; left: 0; right: 0;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      z-index: 999;
+      padding: 1.5rem 2.5rem;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    #mobile-menu.open { display: flex; }
+    #mobile-menu a {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: color var(--tr);
+    }
+    #mobile-menu a:hover { color: var(--accent); }
+
+    /* =============================================
+       LAYOUT BASE DAS SEÇÕES
+    ============================================= */
+    section {
+      min-height: 100vh;
+      padding: 110px 2.5rem 80px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Rótulo de seção (tipo "01 / SOBRE") */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 0.8rem;
+    }
+
+    /* Título grande da seção */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      line-height: 0.95;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+    }
+
+    /* Linha divisória decorativa */
+    .divider {
+      width: 50px; height: 3px;
+      background: var(--accent);
+      margin-bottom: 3rem;
+    }
+
+    /* =============================================
+       SEÇÃO SOBRE MIM — #sobre
+    ============================================= */
+    #sobre {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 4rem;
+      padding-top: 130px;
+    }
+
+    /* Tag tipo chip acima do nome */
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      border: 1px solid var(--accent2);
+      padding: 5px 12px;
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+      /* Animação de entrada */
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-tag::before { content: '▸'; }
+
+    /* Nome em destaque */
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(4.5rem, 10vw, 8rem);
+      line-height: 0.88;
+      letter-spacing: 4px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero-name span { color: var(--accent); }
+
+    /* Subtítulo / apresentação */
+    .hero-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+      max-width: 480px;
+      line-height: 1.8;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    /* Chips de tecnologia */
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.8rem;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--text-muted);
+      transition: border-color var(--tr), color var(--tr);
+    }
+    .badge:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Botões de ação */
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent);
+      color: #0c0c0c;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border-radius: var(--radius);
+      border: 2px solid var(--accent);
+      cursor: pointer;
+      transition: background var(--tr), color var(--tr), transform var(--tr);
+    }
+    .btn-primary:hover { background: transparent; color: var(--accent); transform: translateY(-2px); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color var(--tr), color var(--tr), transform var(--tr);
+    }
+    .btn-secondary:hover { border-color: var(--text); color: var(--text); transform: translateY(-2px); }
+
+    /* Card de código — lado direito do hero */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 0.8s 0.4s ease both;
+    }
+    /* Barra colorida no topo do card */
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+    }
+    .hero-card-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .avatar {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: #0c0c0c;
+      flex-shrink: 0;
+    }
+    .card-name { font-weight: 700; font-size: 0.95rem; }
+    .card-role { font-size: 0.78rem; color: var(--text-muted); }
+    /* Bloco de código decorativo */
+    .code-block {
+      background: var(--bg3);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      line-height: 1.9;
+      color: var(--text-muted);
+    }
+    .ck { color: #569cd6; }   /* keyword */
+    .cs { color: #ce9178; }   /* string */
+    .cv { color: #9cdcfe; }   /* variable */
+    .cc { color: #6a9955; }   /* comment */
+
+    /* Stats (anos / projetos / stacks) */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 2rem;
+      animation: fadeUp 0.6s 0.5s ease both;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--accent);
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.66rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Grid de hobbies / informações pessoais */
+    .hobby-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+    .hobby-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: border-color var(--tr), transform var(--tr);
+      position: relative;
+      overflow: hidden;
+    }
+    .hobby-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+    .hobby-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .hobby-card:hover::after { width: 100%; }
+    .hobby-icon { font-size: 1.8rem; margin-bottom: 0.7rem; }
+    .hobby-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.3rem; }
+    .hobby-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* =============================================
+       SEÇÃO FORMAÇÃO — #formacao
+    ============================================= */
+    #formacao { border-top: 1px solid var(--border); }
+
+    /* Timeline de experiências e formação */
+    .timeline { position: relative; margin-bottom: 3rem; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 14px; top: 0; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .timeline-item {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      padding-left: 3rem;
+      position: relative;
+      /* Animação ao aparecer na tela (via JS IntersectionObserver) */
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .timeline-item.visible { opacity: 1; transform: translateX(0); }
+    .timeline-dot {
+      position: absolute;
+      left: 6px; top: 6px;
+      width: 17px; height: 17px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+    }
+    .timeline-dot.active { background: var(--accent); }
+    .timeline-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      flex: 1;
+      transition: border-color var(--tr);
+    }
+    .timeline-content:hover { border-color: var(--accent); }
+    .timeline-year {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent2);
+      letter-spacing: 2px;
+      margin-bottom: 0.3rem;
+    }
+    .timeline-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.3rem; }
+    .timeline-sub { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* Subtítulo de subseção */
+    .sub-heading {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      margin-bottom: 1.2rem;
+      margin-top: 2.5rem;
+    }
+
+    /* Idiomas com barra de progresso */
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .lang-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.5rem;
+    }
+    .lang-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.3rem; }
+    .lang-level { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.8rem; }
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.2s ease;
+    }
+
+    /* Grid de skills técnicas */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.7rem;
+    }
+    .skill-chip {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex; align-items: center; gap: 6px;
+      transition: border-color var(--tr), color var(--tr), transform var(--tr);
+    }
+    .skill-chip:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
+    .skill-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .skill-dot.r { background: var(--accent2); }
+
+    /* =============================================
+       SEÇÃO PORTFÓLIO — #portfolio
+    ============================================= */
+    #portfolio { border-top: 1px solid var(--border); }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: border-color var(--tr), transform var(--tr);
+    }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+
+    /* Thumbnail do projeto com cor de fundo temática */
+    .project-thumb {
+      height: 160px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 10px;
+      background: var(--bg3);
+      position: relative;
+      overflow: hidden;
+    }
+    .project-thumb-icon { font-size: 2.8rem; }
+    .project-thumb-label {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+    }
+    .project-thumb-accent {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transform: scaleX(0);
+      transition: transform var(--tr);
+      transform-origin: left;
+    }
+    .project-card:hover .project-thumb-accent { transform: scaleX(1); }
+
+    .project-body { padding: 1.4rem; flex: 1; display: flex; flex-direction: column; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+    .project-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 2px;
+      background: var(--bg3);
+      color: var(--text-muted);
+    }
+    .project-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.5rem; }
+    .project-desc { font-size: 0.83rem; color: var(--text-muted); line-height: 1.65; flex: 1; margin-bottom: 1.2rem; }
+    .project-links { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+    .project-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: var(--radius);
+      transition: border-color var(--tr), color var(--tr);
+    }
+    .project-link:hover { border-color: var(--accent); color: var(--accent); }
+    .project-link.primary {
+      background: var(--accent); color: #0c0c0c;
+      border-color: var(--accent);
+    }
+    .project-link.primary:hover { background: transparent; color: var(--accent); }
+
+    /* =============================================
+       SEÇÃO CONTATO — #contato
+    ============================================= */
+    #contato { border-top: 1px solid var(--border); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .contact-info h3 {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+    .contact-info p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 2rem;
+    }
+    .contact-links { display: flex; flex-direction: column; gap: 0.8rem; }
+    .contact-link {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      transition: border-color var(--tr), color var(--tr);
+    }
+    .contact-link:hover { border-color: var(--accent); color: var(--text); }
+    .contact-icon { font-size: 1.2rem; }
+    .contact-link-text { display: flex; flex-direction: column; }
+    .contact-link-label { font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+    .contact-link-value { font-size: 0.86rem; font-weight: 600; }
+
+    /* Formulário de contato */
+    .contact-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+    }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      padding: 12px 14px;
+      transition: border-color var(--tr);
+      resize: none;
+    }
+    .form-input:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    /* Estado de erro no campo */
+    .form-input.error, .form-textarea.error { border-color: var(--accent2); }
+    .form-textarea { height: 130px; }
+    /* Mensagem de erro individual */
+    .form-error {
+      display: none;
+      font-size: 0.7rem;
+      color: var(--accent2);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+    .form-error.show { display: block; }
+
+    /* Botão de envio */
+    .form-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #0c0c0c;
+      border: none;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: opacity var(--tr), transform var(--tr);
+    }
+    .form-submit:hover { opacity: 0.85; transform: translateY(-2px); }
+
+    /* =============================================
+       MODAL DE SUCESSO
+    ============================================= */
+    /* Overlay do modal */
+    #modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 9000;
+      align-items: center;
+      justify-content: center;
+    }
+    #modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 2.5rem;
+      max-width: 400px; width: 90%;
+      text-align: center;
+      animation: scaleIn 0.3s ease;
+    }
+    .modal-icon { font-size: 3rem; margin-bottom: 0.8rem; }
+    .modal-title { font-family: var(--font-display); font-size: 2rem; margin-bottom: 0.5rem; }
+    .modal-desc { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+    .modal-close {
+      background: var(--accent); color: #0c0c0c;
+      border: none; font-weight: 700;
+      font-size: 0.78rem; letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 12px 28px; border-radius: var(--radius); cursor: pointer;
+    }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 2.5rem;
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap;
+      gap: 1rem;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .footer-copy { font-size: 0.78rem; color: var(--text-muted); }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a {
+      font-size: 0.78rem; color: var(--text-muted);
+      transition: color var(--tr);
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* =============================================
+       BOTÃO SCROLL TO TOP
+    ============================================= */
+    #scroll-top {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      width: 44px; height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1.1rem;
+      color: var(--text-muted);
+      z-index: 100;
+      opacity: 0; pointer-events: none;
+      transition: opacity var(--tr), border-color var(--tr), color var(--tr);
+    }
+    #scroll-top.visible { opacity: 1; pointer-events: all; }
+    #scroll-top:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* =============================================
+       ANIMAÇÕES KEYFRAMES
+    ============================================= */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* =============================================
+       RESPONSIVO — tablet e mobile
+    ============================================= */
+    @media (max-width: 880px) {
+      /* Hero vira coluna única */
+      #sobre { grid-template-columns: 1fr; gap: 2rem; }
+      .hero-right { display: none; } /* Esconde card de código no mobile */
+      .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+    }
+
+    @media (max-width: 640px) {
+      /* Esconde links do menu e mostra hamburguer */
+      .nav-links { display: none; }
+      #menu-toggle { display: flex; }
+      section { padding: 95px 1.2rem 60px; }
+      .hobby-grid { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ====================================================
+     NAVBAR — fixa, visível em todas as seções
+==================================================== -->
+<nav id="navbar" aria-label="Navegação principal">
+  <div class="nav-logo">MM</div>
+
+  <!-- Menu desktop — âncoras para cada seção -->
+  <ul class="nav-links">
+    <li><a href="#sobre"     class="nav-link active">Sobre mim</a></li>
+    <li><a href="#formacao"  class="nav-link">Formação</a></li>
+    <li><a href="#portfolio" class="nav-link">Portfólio</a></li>
+    <li><a href="#contato"   class="nav-link">Contato</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <!-- Botão alternar tema claro/escuro (JavaScript) -->
+    <button id="theme-toggle" aria-label="Alternar tema claro/escuro" title="Tema">🌙</button>
+    <!-- Hamburguer para mobile -->
+    <button id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Menu mobile — exibido via JavaScript ao clicar no hamburguer -->
+<div id="mobile-menu" role="menu">
+  <a href="#sobre">Sobre mim</a>
+  <a href="#formacao">Formação</a>
+  <a href="#portfolio">Portfólio</a>
+  <a href="#contato">Contato</a>
+</div>
+
+<!-- ====================================================
+     SEÇÃO 1 — SOBRE MIM
+==================================================== -->
+<section id="sobre" aria-labelledby="sobre-titulo">
+
+  <!-- Coluna esquerda: texto e apresentação -->
+  <div class="hero-left">
+    <span class="hero-tag">Fullstack Engineer · Capão da Canoa, RS · Brasil</span>
+
+    <h1 class="hero-name" id="sobre-titulo">
+      MATHEUS<br><span>MELO</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Desenvolvedor fullstack apaixonado por criar aplicações escaláveis,
+      eficientes e com experiências marcantes. Atuo tanto no frontend quanto
+      no backend, sempre buscando código bem estruturado, performance e
+      qualidade de produto.
+    </p>
+
+    <!-- Chips de tecnologias principais -->
+    <div class="hero-badges">
+      <span class="badge">Next.js</span>
+      <span class="badge">TypeScript</span>
+      <span class="badge">Python</span>
+      <span class="badge">FastAPI</span>
+      <span class="badge">PostgreSQL</span>
+      <span class="badge">AWS</span>
+      <span class="badge">Vercel</span>
+    </div>
+
+    <!-- Botões CTA -->
+    <div class="hero-cta">
+      <a href="#contato" class="btn-primary">Fale comigo</a>
+      <a href="#portfolio" class="btn-secondary">Ver projetos</a>
+    </div>
+
+    <!-- Números de destaque -->
+    <div class="hero-stats">
+      <div class="stat-box">
+        <span class="stat-number">3+</span>
+        <span class="stat-label">Anos dev</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-number">5+</span>
+        <span class="stat-label">Projetos</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-number">2</span>
+        <span class="stat-label">Stacks</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coluna direita: card decorativo com "código" -->
+  <div class="hero-right" aria-hidden="true">
+    <div class="hero-card">
+      <div class="hero-card-header">
+        <div class="avatar">MM</div>
+        <div>
+          <div class="card-name">Matheus Melo</div>
+          <div class="card-role">Fullstack @ Urupê Eco</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <span class="cc">// stack atual</span><br>
+        <span class="ck">const</span> <span class="cv">dev</span> = {<br>
+        &nbsp;&nbsp;frontend: <span class="cs">"Next.js"</span>,<br>
+        &nbsp;&nbsp;backend:  <span class="cs">"FastAPI"</span>,<br>
+        &nbsp;&nbsp;db:       <span class="cs">"PostgreSQL"</span>,<br>
+        &nbsp;&nbsp;infra:    <span class="cs">"AWS + Vercel"</span>,<br>
+        &nbsp;&nbsp;cidade:   <span class="cs">"Capão da Canoa"</span>,<br>
+        };<br><br>
+        <span class="ck">export default</span> <span class="cv">dev</span>;
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- Hobbies e informações pessoais — ainda parte do "Sobre mim" -->
+<div style="max-width:1100px;margin:0 auto;padding:0 2.5rem 80px;">
+  <div class="section-label">Informações pessoais</div>
+  <div class="divider"></div>
+
+  <p style="color:var(--text-muted);font-size:0.9rem;max-width:750px;line-height:1.9;margin-bottom:2rem;">
+    Tenho 29 anos, sou de Capão da Canoa/RS e curso Engenharia de Software.
+    Em 2023/2 iniciei um grupo de estudos na PUCRS que resultou em minha contratação pela Creatus,
+    uma software house onde evoluí de estagiário a Júnior II. Atuei em projetos como o VMI (porto
+    do Equador, combate ao tráfico) e liderei o frontend de um grande projeto para a Honda Brasil.
+    Em dezembro de 2024 ingressei na Urupê Gestão de Resíduos como desenvolvedor fullstack.
+  </p>
+
+  <div class="hobby-grid">
+    <div class="hobby-card">
+      <div class="hobby-icon">🏋️</div>
+      <div class="hobby-title">CrossFit</div>
+      <div class="hobby-desc">Praticante ativo e entusiasta do CrossFit Open. Acompanho atletas e a comunidade — incluindo Dave Castro.</div>
+    </div>
+    <div class="hobby-card">
+      <div class="hobby-icon">☕</div>
+      <div class="hobby-title">Café Especial</div>
+      <div class="hobby-desc">Barista caseiro com Chemex, filtro de metal e moedor manual Timemore Modus C3 para um ritual perfeito.</div>
+    </div>
+    <div class="hobby-card">
+      <div class="hobby-icon">💻</div>
+      <div class="hobby-title">Open Source</div>
+      <div class="hobby-desc">Exploro novas ferramentas, mantenho servidores AWS e contribuo com projetos no GitHub (@mtsmelo95).</div>
+    </div>
+    <div class="hobby-card">
+      <div class="hobby-icon">📱</div>
+      <div class="hobby-title">Criação de Conteúdo</div>
+      <div class="hobby-desc">Crescendo no Instagram (@mtsmelo) com conteúdo na interseção entre tecnologia e CrossFit.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+     SEÇÃO 2 — FORMAÇÃO
+==================================================== -->
+<section id="formacao" aria-labelledby="formacao-titulo">
+
+  <div class="section-label">02 / Formação</div>
+  <h2 class="section-title" id="formacao-titulo">FORMAÇÃO</h2>
+  <div class="divider"></div>
+
+  <!-- Educação -->
+  <div class="sub-heading">Educação</div>
+  <div class="timeline">
+
+    <!-- Item atual — ponto preenchido indica "em andamento" -->
+    <div class="timeline-item">
+      <div class="timeline-dot active"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">2023 — PRESENTE</div>
+        <div class="timeline-title">Engenharia de Software</div>
+        <div class="timeline-sub">Cursando graduação com foco em desenvolvimento de software, arquitetura de sistemas e boas práticas de engenharia.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">2023/2</div>
+        <div class="timeline-title">Grupo de Estudos — PUCRS</div>
+        <div class="timeline-sub">Participação em grupo de desenvolvimento de projetos na PUCRS, que resultou em contratação profissional.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Experiência profissional -->
+  <div class="sub-heading">Experiência</div>
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-dot active"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">DEZ 2024 — PRESENTE</div>
+        <div class="timeline-title">Desenvolvedor Fullstack — Urupê Eco</div>
+        <div class="timeline-sub">Frontend em Next.js/TypeScript, backend em Python/FastAPI, PostgreSQL e suporte em DevOps com AWS. Entregas com foco em qualidade, observabilidade e resultado de negócio.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-year">2023 — 2024</div>
+        <div class="timeline-title">Desenvolvedor Frontend — Creatus</div>
+        <div class="timeline-sub">Evoluí de estagiário a Júnior II. Atuei no VMI (porto do Equador) e liderei o time de frontend no projeto Honda Brasil — tomando decisões arquiteturais importantes de manutenção e performance.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Idiomas -->
+  <div class="sub-heading">Idiomas</div>
+  <div class="lang-grid">
+    <div class="lang-card">
+      <div class="lang-name">Português</div>
+      <div class="lang-level">Nativo</div>
+      <div class="progress-bar"><div class="progress-fill" data-width="100"></div></div>
+    </div>
+    <div class="lang-card">
+      <div class="lang-name">Inglês</div>
+      <div class="lang-level">Intermediário / Técnico</div>
+      <div class="progress-bar"><div class="progress-fill" data-width="65"></div></div>
+    </div>
+  </div>
+
+  <!-- Skills técnicas -->
+  <div class="sub-heading">Hard Skills</div>
+  <div class="skills-grid">
+    <div class="skill-chip"><span class="skill-dot"></span>TypeScript</div>
+    <div class="skill-chip"><span class="skill-dot"></span>Next.js</div>
+    <div class="skill-chip"><span class="skill-dot"></span>React</div>
+    <div class="skill-chip"><span class="skill-dot"></span>Angular</div>
+    <div class="skill-chip"><span class="skill-dot"></span>Tailwind CSS</div>
+    <div class="skill-chip"><span class="skill-dot"></span>ChakraUI</div>
+    <div class="skill-chip"><span class="skill-dot r"></span>Python</div>
+    <div class="skill-chip"><span class="skill-dot r"></span>FastAPI</div>
+    <div class="skill-chip"><span class="skill-dot r"></span>PostgreSQL</div>
+    <div class="skill-chip"><span class="skill-dot r"></span>Prisma ORM</div>
+    <div class="skill-chip"><span class="skill-dot r"></span>Node.js</div>
+    <div class="skill-chip"><span class="skill-dot"></span>AWS</div>
+    <div class="skill-chip"><span class="skill-dot"></span>Vercel</div>
+    <div class="skill-chip"><span class="skill-dot"></span>Git / GitHub</div>
+  </div>
+
+</section>
+
+<!-- ====================================================
+     SEÇÃO 3 — PORTFÓLIO
+==================================================== -->
+<section id="portfolio" aria-labelledby="portfolio-titulo">
+
+  <div class="section-label">03 / Portfólio</div>
+  <h2 class="section-title" id="portfolio-titulo">PORTFÓLIO</h2>
+  <div class="divider"></div>
+
+  <div class="projects-grid">
+
+    <!-- Projeto 1: Chess Analyzer -->
+    <article class="project-card">
+      <div class="project-thumb">
+        <div class="project-thumb-icon">♟️</div>
+        <div class="project-thumb-label">CHESS ANALYZER</div>
+        <div class="project-thumb-accent"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag">Next.js</span>
+          <span class="project-tag">Python</span>
+          <span class="project-tag">FastAPI</span>
+        </div>
+        <h3 class="project-title">Chess Analyzer</h3>
+        <p class="project-desc">
+          Projeto fullstack para análise de partidas de xadrez. Frontend em React/Next.js,
+          API em Python com FastAPI e análise usando a engine Stockfish.
+        </p>
+        <div class="project-links">
+          <a href="https://matheusmelodev.com.br/pages/chessAnalyzer" target="_blank" rel="noopener" class="project-link primary">Ver projeto</a>
+          <a href="https://github.com/mtsmelo95/chess_analyzer" target="_blank" rel="noopener" class="project-link">GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Projeto 2: Background Remover -->
+    <article class="project-card">
+      <div class="project-thumb">
+        <div class="project-thumb-icon">🖼️</div>
+        <div class="project-thumb-label">BG REMOVER</div>
+        <div class="project-thumb-accent"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag">Next.js</span>
+          <span class="project-tag">Python</span>
+          <span class="project-tag">FastAPI</span>
+        </div>
+        <h3 class="project-title">Background Remover</h3>
+        <p class="project-desc">
+          Ferramenta web para remoção de fundo de imagens. Frontend em React/Next.js
+          e API Python com Pillow e rembg para tratamento das imagens.
+        </p>
+        <div class="project-links">
+          <a href="https://matheusmelodev.com.br/pages/bgRemover" target="_blank" rel="noopener" class="project-link primary">Ver projeto</a>
+          <a href="https://github.com/mtsmelo95/imageRemover" target="_blank" rel="noopener" class="project-link">GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Projeto 3: Currency Converter -->
+    <article class="project-card">
+      <div class="project-thumb">
+        <div class="project-thumb-icon">💱</div>
+        <div class="project-thumb-label">CURRENCY</div>
+        <div class="project-thumb-accent"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag">JavaScript</span>
+          <span class="project-tag">HTML</span>
+          <span class="project-tag">CSS</span>
+        </div>
+        <h3 class="project-title">Currency Converter</h3>
+        <p class="project-desc">
+          Aplicação de conversão de moedas com JavaScript puro, HTML e CSS,
+          consumindo uma API de câmbio em tempo real.
+        </p>
+        <div class="project-links">
+          <a href="https://github.com/mtsmelo95/CurrencyConverter" target="_blank" rel="noopener" class="project-link primary">GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Projeto 4: Calculator -->
+    <article class="project-card">
+      <div class="project-thumb">
+        <div class="project-thumb-icon">🧮</div>
+        <div class="project-thumb-label">CALCULATOR</div>
+        <div class="project-thumb-accent"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag">React</span>
+          <span class="project-tag">Node.js</span>
+          <span class="project-tag">MongoDB</span>
+        </div>
+        <h3 class="project-title">Calculator</h3>
+        <p class="project-desc">
+          Calculadora em React com backend em Node, Prisma ORM e MongoDB
+          para armazenar o histórico das operações realizadas.
+        </p>
+        <div class="project-links">
+          <a href="https://github.com/mtsmelo95/CalculatorReact.TS" target="_blank" rel="noopener" class="project-link primary">GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Projeto 5: Clouds Temp -->
+    <article class="project-card">
+      <div class="project-thumb">
+        <div class="project-thumb-icon">⛅</div>
+        <div class="project-thumb-label">CLOUDS TEMP</div>
+        <div class="project-thumb-accent"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-tags">
+          <span class="project-tag">React</span>
+          <span class="project-tag">API Clima</span>
+        </div>
+        <h3 class="project-title">Clouds Temp</h3>
+        <p class="project-desc">
+          Aplicação React que consome uma API de clima para exibir a temperatura
+          atual de qualquer cidade pesquisada pelo usuário.
+        </p>
+        <div class="project-links">
+          <a href="https://github.com/mtsmelo95/CloudTemps" target="_blank" rel="noopener" class="project-link primary">GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Mais projetos -->
+    <article class="project-card" style="border-style: dashed; display:flex; align-items:center; justify-content:center; min-height:280px;">
+      <div style="text-align:center; padding:2rem;">
+        <div style="font-size:2rem; margin-bottom:0.8rem;">📂</div>
+        <div style="font-family:var(--font-display);font-size:1.2rem;letter-spacing:2px;margin-bottom:0.5rem;">MAIS PROJETOS</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1.5rem;">Confira todos no GitHub</div>
+        <a href="https://github.com/mtsmelo95" target="_blank" rel="noopener" class="btn-secondary" style="display:inline-flex;">Ver GitHub</a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ====================================================
+     SEÇÃO 4 — CONTATO
+==================================================== -->
+<section id="contato" aria-labelledby="contato-titulo">
+
+  <div class="section-label">04 / Contato</div>
+  <h2 class="section-title" id="contato-titulo">CONTATO</h2>
+  <div class="divider"></div>
+
+  <div class="contact-grid">
+
+    <!-- Informações de contato -->
+    <div class="contact-info">
+      <h3>Vamos conversar?</h3>
+      <p>
+        Estou aberto a novas oportunidades, parcerias e projetos interessantes.
+        Fique à vontade para entrar em contato!
+      </p>
+      <div class="contact-links">
+        <a href="mailto:mtsmelo95@gmail.com" class="contact-link">
+          <span class="contact-icon">✉️</span>
+          <span class="contact-link-text">
+            <span class="contact-link-label">E-mail</span>
+            <span class="contact-link-value">mtsmelo95@gmail.com</span>
+          </span>
+        </a>
+        <a href="https://github.com/mtsmelo95" target="_blank" rel="noopener" class="contact-link">
+          <span class="contact-icon">🐙</span>
+          <span class="contact-link-text">
+            <span class="contact-link-label">GitHub</span>
+            <span class="contact-link-value">github.com/mtsmelo95</span>
+          </span>
+        </a>
+        <a href="https://www.instagram.com/mtsmelo" target="_blank" rel="noopener" class="contact-link">
+          <span class="contact-icon">📷</span>
+          <span class="contact-link-text">
+            <span class="contact-link-label">Instagram</span>
+            <span class="contact-link-value">@mtsmelo</span>
+          </span>
+        </a>
+        <a href="https://wa.me/5551984257591" target="_blank" rel="noopener" class="contact-link">
+          <span class="contact-icon">💬</span>
+          <span class="contact-link-text">
+            <span class="contact-link-label">WhatsApp</span>
+            <span class="contact-link-value">+55 51 98425-7591</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Formulário de contato com validação JavaScript -->
+    <div class="contact-form">
+      <form id="contact-form" novalidate>
+
+        <!-- Campo: Nome -->
+        <div class="form-group">
+          <label for="input-nome" class="form-label">Nome *</label>
+          <input
+            type="text"
+            id="input-nome"
+            class="form-input"
+            placeholder="Seu nome completo"
+            autocomplete="name"
+          />
+          <span class="form-error" id="erro-nome">Por favor, informe seu nome.</span>
+        </div>
+
+        <!-- Campo: E-mail -->
+        <div class="form-group">
+          <label for="input-email" class="form-label">E-mail *</label>
+          <input
+            type="email"
+            id="input-email"
+            class="form-input"
+            placeholder="seu@email.com"
+            autocomplete="email"
+          />
+          <span class="form-error" id="erro-email">Por favor, informe um e-mail válido.</span>
+        </div>
+
+        <!-- Campo: Mensagem -->
+        <div class="form-group">
+          <label for="input-mensagem" class="form-label">Mensagem *</label>
+          <textarea
+            id="input-mensagem"
+            class="form-textarea"
+            placeholder="Como posso ajudar?"
+          ></textarea>
+          <span class="form-error" id="erro-mensagem">Por favor, escreva sua mensagem.</span>
+        </div>
+
+        <!-- Botão de envio -->
+        <button type="submit" class="form-submit">Enviar mensagem →</button>
+
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<!-- ====================================================
+     FOOTER
+==================================================== -->
+<footer>
+  <span class="footer-copy">© 2025 Matheus Melo — Desenvolvedor Fullstack</span>
+  <div class="footer-links">
+    <a href="https://github.com/mtsmelo95" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.instagram.com/mtsmelo" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:mtsmelo95@gmail.com">E-mail</a>
+  </div>
+</footer>
+
+<!-- Botão voltar ao topo -->
+<button id="scroll-top" aria-label="Voltar ao topo" title="Voltar ao topo">↑</button>
+
+<!-- ====================================================
+     MODAL DE CONFIRMAÇÃO DE ENVIO
+==================================================== -->
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal-box">
+    <div class="modal-icon">✅</div>
+    <div class="modal-title" id="modal-titulo">MENSAGEM ENVIADA!</div>
+    <p class="modal-desc">Sua mensagem foi enviada com sucesso.<br>Responderei em breve!</p>
+    <button class="modal-close" id="modal-close-btn">Fechar</button>
+  </div>
+</div>
+
+<!-- ====================================================
+     JAVASCRIPT — Sem frameworks, puro vanilla JS
+==================================================== -->
+<script>
+  /* =============================================
+     1. TEMA CLARO / ESCURO
+     - Salva preferência no localStorage
+     - Altera a classe "light" no body
+  ============================================= */
+  const themeToggle = document.getElementById('theme-toggle');
+  const body = document.body;
+
+  // Carrega tema salvo anteriormente
+  if (localStorage.getItem('tema') === 'light') {
+    body.classList.add('light');
+    themeToggle.textContent = '☀️';
+  }
+
+  themeToggle.addEventListener('click', () => {
+    body.classList.toggle('light');
+    const isLight = body.classList.contains('light');
+    themeToggle.textContent = isLight ? '☀️' : '🌙';
+    localStorage.setItem('tema', isLight ? 'light' : 'dark');
+  });
+
+  /* =============================================
+     2. MENU MOBILE (hamburguer)
+     - Abre/fecha o menu ao clicar no botão
+     - Fecha ao clicar em um link
+  ============================================= */
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  menuToggle.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    menuToggle.classList.toggle('open', isOpen);
+    menuToggle.setAttribute('aria-expanded', isOpen);
+  });
+
+  // Fecha o menu mobile ao clicar em qualquer link
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.remove('open');
+      menuToggle.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  /* =============================================
+     3. ACTIVE LINK NA NAVBAR (scroll spy)
+     - Detecta qual seção está visível e marca
+       o link correspondente como "active"
+  ============================================= */
+  const sections  = document.querySelectorAll('section[id]');
+  const navLinks  = document.querySelectorAll('.nav-link');
+
+  const observerNav = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+
+  sections.forEach(s => observerNav.observe(s));
+
+  /* =============================================
+     4. ANIMAÇÃO DOS ITENS DA TIMELINE
+     - Usa IntersectionObserver para revelar
+       os itens ao entrar na viewport
+  ============================================= */
+  const timelineItems = document.querySelectorAll('.timeline-item');
+
+  const observerTimeline = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  timelineItems.forEach(item => observerTimeline.observe(item));
+
+  /* =============================================
+     5. ANIMAÇÃO DAS BARRAS DE PROGRESSO
+     - Dispara ao entrar na viewport
+  ============================================= */
+  const progressFills = document.querySelectorAll('.progress-fill');
+
+  const observerProgress = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const target = entry.target;
+        target.style.width = target.getAttribute('data-width') + '%';
+        observerProgress.unobserve(target); // só anima uma vez
+      }
+    });
+  }, { threshold: 0.5 });
+
+  progressFills.forEach(fill => observerProgress.observe(fill));
+
+  /* =============================================
+     6. SCROLL TO TOP
+     - Exibe o botão ao rolar além de 300px
+  ============================================= */
+  const scrollTopBtn = document.getElementById('scroll-top');
+
+  window.addEventListener('scroll', () => {
+    scrollTopBtn.classList.toggle('visible', window.scrollY > 300);
+  });
+
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* =============================================
+     7. VALIDAÇÃO DO FORMULÁRIO DE CONTATO
+     - Verifica campos obrigatórios
+     - Valida formato do e-mail com regex
+     - Simula envio e exibe modal de confirmação
+     - Limpa os campos após envio
+  ============================================= */
+  const form        = document.getElementById('contact-form');
+  const inputNome   = document.getElementById('input-nome');
+  const inputEmail  = document.getElementById('input-email');
+  const inputMsg    = document.getElementById('input-mensagem');
+  const erroNome    = document.getElementById('erro-nome');
+  const erroEmail   = document.getElementById('erro-email');
+  const erroMsg     = document.getElementById('erro-mensagem');
+  const modalOverlay= document.getElementById('modal-overlay');
+  const modalClose  = document.getElementById('modal-close-btn');
+
+  // Regex para validar formato de e-mail
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  // Função auxiliar: exibe ou oculta erro de campo
+  function setError(input, errorEl, show) {
+    input.classList.toggle('error', show);
+    errorEl.classList.toggle('show', show);
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault(); // Impede envio real
+
+    const nome  = inputNome.value.trim();
+    const email = inputEmail.value.trim();
+    const msg   = inputMsg.value.trim();
+    let valido  = true;
+
+    // Validação: nome não pode estar vazio
+    if (!nome) {
+      setError(inputNome, erroNome, true);
+      valido = false;
+    } else {
+      setError(inputNome, erroNome, false);
+    }
+
+    // Validação: e-mail deve ter formato válido
+    if (!email || !emailRegex.test(email)) {
+      setError(inputEmail, erroEmail, true);
+      valido = false;
+    } else {
+      setError(inputEmail, erroEmail, false);
+    }
+
+    // Validação: mensagem não pode estar vazia
+    if (!msg) {
+      setError(inputMsg, erroMsg, true);
+      valido = false;
+    } else {
+      setError(inputMsg, erroMsg, false);
+    }
+
+    // Se tudo válido: simula envio, limpa campos e abre modal
+    if (valido) {
+      inputNome.value  = '';
+      inputEmail.value = '';
+      inputMsg.value   = '';
+      modalOverlay.classList.add('open');
+    }
+  });
+
+  // Remove erro ao digitar no campo
+  [inputNome, inputEmail, inputMsg].forEach(input => {
+    input.addEventListener('input', () => {
+      input.classList.remove('error');
+    });
+  });
+
+  // Fecha o modal ao clicar no botão
+  modalClose.addEventListener('click', () => {
+    modalOverlay.classList.remove('open');
+  });
+
+  // Fecha o modal ao clicar fora da caixa
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) modalOverlay.classList.remove('open');
+  });
+
+</script>
+
+</body>
+</html>
